@@ -1,0 +1,7 @@
+# 文本文件统一 LF，避免跨平台换行差异造成无意义的 diff
+* text=auto eol=lf
+
+# 二进制资源不要做任何换行/编码转换
+*.png binary
+*.ico binary
+*.zip binary

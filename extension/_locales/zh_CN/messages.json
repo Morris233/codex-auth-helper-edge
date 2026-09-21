@@ -1,0 +1,279 @@
+{
+  "appName": {
+    "message": "Codex 认证助手 Edge 版",
+    "description": "扩展名称"
+  },
+  "appDesc": {
+    "message": "在本地把已登录的 ChatGPT 会话转换成 Codex 可用的 auth.json，支持多账号管理与一键安装命令。全部处理在浏览器内完成，不上传任何数据。",
+    "description": "扩展描述"
+  },
+  "cmdOpen": {
+    "message": "打开 Codex 认证助手"
+  },
+  "cmdExport": {
+    "message": "直接导出 auth.json"
+  },
+
+  "stateLoading": {
+    "message": "正在读取本地登录态…"
+  },
+  "stateNoLoginTitle": {
+    "message": "未检测到 ChatGPT 登录"
+  },
+  "stateNoLoginDesc": {
+    "message": "请先在当前浏览器登录 ChatGPT。读取与转换全部在本机完成，不会上传任何内容。"
+  },
+  "btnGoLogin": {
+    "message": "前往 ChatGPT 登录"
+  },
+
+  "stateDegradedTitle": {
+    "message": "已登录，但凭证接口暂时不可用"
+  },
+  "stateDegradedDesc": {
+    "message": "检测到你的 ChatGPT 会话 Cookie 仍然有效，但 chatgpt.com 的会话接口没有返回 accessToken。通常是接口临时调整或网络受限。稍后重试，或刷新一次 ChatGPT 页面。"
+  },
+  "btnRetry": {
+    "message": "重新检测"
+  },
+
+  "labelStatus": {
+    "message": "状态"
+  },
+  "labelAccount": {
+    "message": "账户"
+  },
+  "labelPlan": {
+    "message": "订阅"
+  },
+  "labelExpires": {
+    "message": "有效期至"
+  },
+  "labelRemaining": {
+    "message": "剩余时间"
+  },
+  "labelAccountId": {
+    "message": "账户 ID"
+  },
+  "labelSource": {
+    "message": "取数通道"
+  },
+  "sourceApi": {
+    "message": "官方会话接口"
+  },
+  "sourceCookieOnly": {
+    "message": "Cookie 兜底"
+  },
+  "loginOk": {
+    "message": "登录成功"
+  },
+  "loginDegraded": {
+    "message": "部分可用"
+  },
+  "unlimited": {
+    "message": "长期有效"
+  },
+  "expired": {
+    "message": "已过期"
+  },
+  "unknown": {
+    "message": "未知"
+  },
+
+  "exportModeStandard": {
+    "message": "标准（auth.json）"
+  },
+  "exportModeMulti": {
+    "message": "多账号（auth.<标签>.json）"
+  },
+  "labelTag": {
+    "message": "账号标签"
+  },
+  "tagPlaceholder": {
+    "message": "例如 work / personal"
+  },
+  "tagHint": {
+    "message": "标签只影响文件名与多账号目录，不会写进凭证内容。留空则用邮箱前缀。"
+  },
+
+  "btnExport": {
+    "message": "导出 auth.json"
+  },
+  "btnExportAs": {
+    "message": "另存为…"
+  },
+  "btnCopyJson": {
+    "message": "复制 JSON"
+  },
+  "btnCopyCmd": {
+    "message": "复制安装命令"
+  },
+  "btnCopySwitch": {
+    "message": "复制切换命令"
+  },
+  "btnOpenSidePanel": {
+    "message": "在侧边栏中打开"
+  },
+  "btnEnableCookie": {
+    "message": "启用 Cookie 兜底"
+  },
+  "btnClearPrefs": {
+    "message": "清空本地偏好"
+  },
+
+  "sectionInstall": {
+    "message": "安装到 Codex"
+  },
+  "sectionHealth": {
+    "message": "凭证自检"
+  },
+  "sectionPrivacy": {
+    "message": "数据与权限"
+  },
+  "sectionDiag": {
+    "message": "脱敏诊断"
+  },
+
+  "installStep1": {
+    "message": "第一步：导出"
+  },
+  "installStep1Desc": {
+    "message": "点击导出按钮，浏览器会下载组装好的 auth.json。"
+  },
+  "installStep2": {
+    "message": "第二步：放到 Codex 配置目录"
+  },
+  "installStep2Desc": {
+    "message": "把文件移动到下方目录（命令已按你的系统生成，复制后粘贴到终端执行即可）。"
+  },
+  "installStep3": {
+    "message": "第三步：启动 Codex"
+  },
+  "installStep3Desc": {
+    "message": "重启 Codex 客户端或终端，会直接加载凭证，不再触发手机号验证流程。"
+  },
+  "installPathLabel": {
+    "message": "配置目录"
+  },
+  "multiAccountHint": {
+    "message": "多账号模式会把文件存到 accounts 子目录，切换命令用于在多个账号之间来回切换。"
+  },
+
+  "privacyItem1": {
+    "message": "零上传：没有任何网络请求发往第三方，只有对 chatgpt.com 的会话读取。"
+  },
+  "privacyItem2": {
+    "message": "零留存：凭证不进 localStorage、不进 chrome.storage，导出后内存里的副本随页面关闭即释放。"
+  },
+  "privacyItem3": {
+    "message": "最小权限：Cookie 权限默认为关闭，API 通道可用时完全不需要它。"
+  },
+  "privacyItem4": {
+    "message": "零依赖：没有任何外部 CDN、没有远程脚本，全部静态资源本地打包。"
+  },
+
+  "diagNote": {
+    "message": "账户 ID 只显示前 8 位，Token 不落屏。"
+  },
+  "diagAccessToken": {
+    "message": "Access Token"
+  },
+  "diagIdToken": {
+    "message": "ID Token"
+  },
+  "diagRefreshToken": {
+    "message": "Refresh Token"
+  },
+  "diagCookiePerm": {
+    "message": "Cookie 权限"
+  },
+  "diagGranted": {
+    "message": "已授予"
+  },
+  "diagDenied": {
+    "message": "未授予"
+  },
+  "diagSynthetic": {
+    "message": "合成（alg:none）"
+  },
+  "diagReal": {
+    "message": "来自接口"
+  },
+  "diagPlaceholder": {
+    "message": "占位符"
+  },
+  "diagFromCookie": {
+    "message": "来自 Cookie"
+  },
+  "diagFromSession": {
+    "message": "来自会话数据"
+  },
+
+  "hcTokenMissing": {
+    "message": "没有拿到 accessToken，无法生成可用凭证。"
+  },
+  "hcTokenNoExpiry": {
+    "message": "accessToken 不是可解析的 JWT，无法判断过期时间，也无法核对账户标识。"
+  },
+  "hcTokenOk": {
+    "message": "accessToken 有效，剩余 $1。"
+  },
+  "hcTokenSoon": {
+    "message": "accessToken 将在 $1 后过期，建议现在就重新导出一次。"
+  },
+  "hcTokenExpired": {
+    "message": "accessToken 已过期，导出的凭证无法直接使用。"
+  },
+  "hcAccountIdMissing": {
+    "message": "缺少 chatgpt_account_id，Codex 可能无法识别账户。"
+  },
+  "hcAccountIdOk": {
+    "message": "账户标识已写入 id_token 的 auth 声明段。"
+  },
+  "hcRefreshFallback": {
+    "message": "refresh_token 使用的是会话令牌而非 OAuth refresh_token，到期后需要重新导出。"
+  },
+  "hcRefreshOk": {
+    "message": "refresh_token 已从会话 Cookie 补齐，不再是占位符。"
+  },
+  "hcSynthetic": {
+    "message": "id_token 为本地合成（alg:none）。Codex 侧如加强签名校验，此方案会失效。"
+  },
+  "hcDegraded": {
+    "message": "当前走了 Cookie 兜底通道，无法生成完整凭证。"
+  },
+
+  "toastDownloaded": {
+    "message": "已开始下载 $1"
+  },
+  "toastSavedAs": {
+    "message": "已打开另存为对话框"
+  },
+  "toastCopied": {
+    "message": "已复制到剪贴板"
+  },
+  "toastCopyFail": {
+    "message": "复制失败，请手动选取文本"
+  },
+  "toastFallbackManual": {
+    "message": "下载通道不可用，已切换到手动复制"
+  },
+  "toastCookieGranted": {
+    "message": "Cookie 兜底已启用"
+  },
+  "toastCookieDenied": {
+    "message": "未授予 Cookie 权限，兜底通道保持关闭"
+  },
+  "toastPrefsCleared": {
+    "message": "本地偏好已清空"
+  },
+  "toastPanelFail": {
+    "message": "侧边栏打开失败，请从浏览器侧边栏入口进入"
+  },
+  "toastExported": {
+    "message": "已导出 $1"
+  },
+  "toastExportFail": {
+    "message": "导出失败，请重试"
+  }
+}

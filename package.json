@@ -1,0 +1,14 @@
+{
+  "name": "codex-auth-helper-edge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Edge-compatible Codex auth.json exporter, with multi-account support and one-click install commands.",
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "appName": {
+    "message": "Codex Auth Helper for Edge",
+    "description": "Extension name"
+  },
+  "appDesc": {
+    "message": "Turn your logged-in ChatGPT session into a Codex-ready auth.json, locally. Includes multi-account management and one-click install commands. Nothing ever leaves your browser.",
+    "description": "Extension description"
+  },
+  "cmdOpen": {
+    "message": "Open Codex Auth Helper"
+  },
+  "cmdExport": {
+    "message": "Export auth.json directly"
+  },
+
+  "stateLoading": {
+    "message": "Reading local session…"
+  },
+  "stateNoLoginTitle": {
+    "message": "No ChatGPT session found"
+  },
+  "stateNoLoginDesc": {
+    "message": "Sign in to ChatGPT in this browser first. Reading and conversion happen entirely on your machine."
+  },
+  "btnGoLogin": {
+    "message": "Go to ChatGPT sign-in"
+  },
+
+  "stateDegradedTitle": {
+    "message": "Signed in, but the credential endpoint is unavailable"
+  },
+  "stateDegradedDesc": {
+    "message": "Your ChatGPT session cookie is still valid, but chatgpt.com did not return an accessToken. This usually means the endpoint shifted or the network is restricted. Retry later, or reload a ChatGPT tab once."
+  },
+  "btnRetry": {
+    "message": "Check again"
+  },
+
+  "labelStatus": {
+    "message": "Status"
+  },
+  "labelAccount": {
+    "message": "Account"
+  },
+  "labelPlan": {
+    "message": "Plan"
+  },
+  "labelExpires": {
+    "message": "Valid until"
+  },
+  "labelRemaining": {
+    "message": "Time left"
+  },
+  "labelAccountId": {
+    "message": "Account ID"
+  },
+  "labelSource": {
+    "message": "Data channel"
+  },
+  "sourceApi": {
+    "message": "Official session endpoint"
+  },
+  "sourceCookieOnly": {
+    "message": "Cookie fallback"
+  },
+  "loginOk": {
+    "message": "Signed in"
+  },
+  "loginDegraded": {
+    "message": "Partially available"
+  },
+  "unlimited": {
+    "message": "No expiry"
+  },
+  "expired": {
+    "message": "Expired"
+  },
+  "unknown": {
+    "message": "Unknown"
+  },
+
+  "exportModeStandard": {
+    "message": "Standard (auth.json)"
+  },
+  "exportModeMulti": {
+    "message": "Multi-account (auth.<tag>.json)"
+  },
+  "labelTag": {
+    "message": "Account tag"
+  },
+  "tagPlaceholder": {
+    "message": "e.g. work / personal"
+  },
+  "tagHint": {
+    "message": "The tag only affects the file name and the accounts folder. Leave it blank to use the email prefix."
+  },
+
+  "btnExport": {
+    "message": "Export auth.json"
+  },
+  "btnExportAs": {
+    "message": "Save as…"
+  },
+  "btnCopyJson": {
+    "message": "Copy JSON"
+  },
+  "btnCopyCmd": {
+    "message": "Copy install command"
+  },
+  "btnCopySwitch": {
+    "message": "Copy switch command"
+  },
+  "btnOpenSidePanel": {
+    "message": "Open in side panel"
+  },
+  "btnEnableCookie": {
+    "message": "Enable cookie fallback"
+  },
+  "btnClearPrefs": {
+    "message": "Clear local preferences"
+  },
+
+  "sectionInstall": {
+    "message": "Install into Codex"
+  },
+  "sectionHealth": {
+    "message": "Credential self-check"
+  },
+  "sectionPrivacy": {
+    "message": "Data & permissions"
+  },
+  "sectionDiag": {
+    "message": "Redacted diagnostics"
+  },
+
+  "installStep1": {
+    "message": "Step 1: export"
+  },
+  "installStep1Desc": {
+    "message": "Click export and the browser downloads the assembled auth.json."
+  },
+  "installStep2": {
+    "message": "Step 2: move it into the Codex config folder"
+  },
+  "installStep2Desc": {
+    "message": "The command below is generated for your OS. Copy it and paste into a terminal."
+  },
+  "installStep3": {
+    "message": "Step 3: start Codex"
+  },
+  "installStep3Desc": {
+    "message": "Restart the Codex client or CLI. It loads the credential directly and skips phone verification."
+  },
+  "installPathLabel": {
+    "message": "Config folder"
+  },
+  "multiAccountHint": {
+    "message": "Multi-account mode stores the file under the accounts folder. The switch command swaps between accounts."
+  },
+
+  "privacyItem1": {
+    "message": "Zero upload: no third-party request is ever made. The only network call reads chatgpt.com."
+  },
+  "privacyItem2": {
+    "message": "Zero retention: credentials never touch localStorage or chrome.storage. In-memory copies die with the page."
+  },
+  "privacyItem3": {
+    "message": "Least privilege: the cookies permission is off by default and is unnecessary while the API channel works."
+  },
+  "privacyItem4": {
+    "message": "Zero dependencies: no CDN, no remote scripts, every asset shipped locally."
+  },
+
+  "diagNote": {
+    "message": "Account ID is truncated to 8 characters. Tokens are never rendered."
+  },
+  "diagAccessToken": {
+    "message": "Access token"
+  },
+  "diagIdToken": {
+    "message": "ID token"
+  },
+  "diagRefreshToken": {
+    "message": "Refresh token"
+  },
+  "diagCookiePerm": {
+    "message": "Cookies permission"
+  },
+  "diagGranted": {
+    "message": "granted"
+  },
+  "diagDenied": {
+    "message": "not granted"
+  },
+  "diagSynthetic": {
+    "message": "synthetic (alg:none)"
+  },
+  "diagReal": {
+    "message": "from endpoint"
+  },
+  "diagPlaceholder": {
+    "message": "placeholder"
+  },
+  "diagFromCookie": {
+    "message": "from cookie"
+  },
+  "diagFromSession": {
+    "message": "from session payload"
+  },
+
+  "hcTokenMissing": {
+    "message": "No accessToken was returned, so no usable credential can be built."
+  },
+  "hcTokenNoExpiry": {
+    "message": "accessToken is not a decodable JWT, so expiry and account identity cannot be verified."
+  },
+  "hcTokenOk": {
+    "message": "accessToken is valid for another $1."
+  },
+  "hcTokenSoon": {
+    "message": "accessToken expires in $1. Re-export now."
+  },
+  "hcTokenExpired": {
+    "message": "accessToken already expired. The exported credential will not work."
+  },
+  "hcAccountIdMissing": {
+    "message": "chatgpt_account_id is missing; Codex may not resolve the account."
+  },
+  "hcAccountIdOk": {
+    "message": "Account identifier written into the id_token auth claim."
+  },
+  "hcRefreshFallback": {
+    "message": "refresh_token is the session token rather than an OAuth refresh_token. You will need to re-export after it expires."
+  },
+  "hcRefreshOk": {
+    "message": "refresh_token was filled from the session cookie and is no longer a placeholder."
+  },
+  "hcSynthetic": {
+    "message": "id_token is synthesised locally (alg:none). If Codex adds signature validation this approach breaks."
+  },
+  "hcDegraded": {
+    "message": "Currently on the cookie fallback channel, so a complete credential cannot be built."
+  },
+
+  "toastDownloaded": {
+    "message": "Downloading $1"
+  },
+  "toastSavedAs": {
+    "message": "Save-as dialog opened"
+  },
+  "toastCopied": {
+    "message": "Copied to clipboard"
+  },
+  "toastCopyFail": {
+    "message": "Copy failed, please select the text manually"
+  },
+  "toastFallbackManual": {
+    "message": "Download unavailable, switched to manual copy"
+  },
+  "toastCookieGranted": {
+    "message": "Cookie fallback enabled"
+  },
+  "toastCookieDenied": {
+    "message": "Cookies permission denied, fallback stays off"
+  },
+  "toastPrefsCleared": {
+    "message": "Local preferences cleared"
+  },
+  "toastPanelFail": {
+    "message": "Could not open the side panel, use the browser sidebar entry instead"
+  },
+  "toastExported": {
+    "message": "Exported $1"
+  },
+  "toastExportFail": {
+    "message": "Export failed, please retry"
+  }
+}
