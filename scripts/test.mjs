@@ -3,7 +3,7 @@
  *
  * 覆盖三块：
  *   1. 纯函数核心（JWT 编码 / auth.json 结构 / 自检 / 文件名净化）
- *   2. 安装命令生成（跨平台、多账号、权限收紧）
+ *   2. 安装命令与一键脚本生成（跨平台、多账号、权限收紧）
  *   3. 工程完整性（manifest 引用是否都真实存在、双语文案键是否对齐）
  *
  *   node scripts/test.mjs
@@ -29,8 +29,10 @@ import {
 
 import {
   buildInstallCommand,
+  buildInstallScript,
   buildListCommand,
   buildNextStepHint,
+  buildScriptFileName,
   buildSwitchCommand,
   buildTargetPath,
   normalizePlatform
@@ -359,10 +361,88 @@ section('[7] 安装命令生成');
 }
 
 /* ------------------------------------------------------------------ *
- * 8. 小工具
+ * 8. 一键安装脚本
  * ------------------------------------------------------------------ */
 
-section('[8] 展示格式化');
+section('[8] 安装脚本生成');
+
+{
+  const win = buildInstallScript({
+    platform: 'win', filename: 'auth.json', mode: 'standard', harden: true
+  });
+  eq('脚本名 win', win.filename, 'install-auth.cmd');
+  check('cmd 用 CRLF', win.content.includes('\r\n'), '未找到 CRLF');
+  check('cmd 先找同目录源文件', win.content.includes('%~dp0auth.json'), win.content);
+  check('cmd 回退 Downloads', win.content.includes('%USERPROFILE%\\Downloads\\auth.json'), win.content);
+  check('cmd 目标目录', win.content.includes('set "DEST_DIR=%USERPROFILE%\\.codex"'), win.content);
+  check('cmd 目标文件名', win.content.includes('set "DEST=%DEST_DIR%\\auth.json"'), win.content);
+  check('cmd 建目录', win.content.includes('mkdir'), win.content);
+  check('cmd 复制', win.content.includes('copy /Y'), win.content);
+  check('cmd 收紧权限', win.content.includes('icacls') && win.content.includes('/inheritance:r'), win.content);
+  check('cmd 不含 chmod', !win.content.includes('chmod'), win.content);
+  check('cmd 提示完全退出 Codex', /tray icon/i.test(win.content), win.content);
+  check('cmd 两个退出码都在', win.content.includes('exit /b 0') && win.content.includes('exit /b 1'), win.content);
+  // 双击运行时窗口一闪就没，所以每条退出路径（成功 / 找不到文件 / 复制失败）都要 pause
+  eq('cmd 三条退出路径均有 pause', (win.content.match(/^pause\r?$/gm) ?? []).length, 3);
+
+  const unix = buildInstallScript({
+    platform: 'linux', filename: 'auth.json', mode: 'standard', harden: true
+  });
+  eq('脚本名 unix', unix.filename, 'install-auth.sh');
+  check('sh 用 LF', !unix.content.includes('\r'), '包含 CR');
+  check('sh shebang', unix.content.startsWith('#!/usr/bin/env bash'), unix.content);
+  check('sh set -euo pipefail', unix.content.includes('set -euo pipefail'), unix.content);
+  check('sh 先找同目录源文件', unix.content.includes('$SCRIPT_DIR/auth.json'), unix.content);
+  check('sh 回退 Downloads', unix.content.includes('$HOME/Downloads/auth.json'), unix.content);
+  check('sh chmod 600', unix.content.includes('chmod 600 "$DEST"'), unix.content);
+  check('sh 不含 icacls', !unix.content.includes('icacls'), unix.content);
+  check('sh 提示完全退出 Codex', /menu bar/i.test(unix.content), unix.content);
+
+  const noHarden = buildInstallScript({
+    platform: 'win', filename: 'auth.json', mode: 'standard', harden: false
+  });
+  check('关闭收紧则 cmd 无 icacls', !noHarden.content.includes('icacls'), noHarden.content);
+
+  const noHardenSh = buildInstallScript({
+    platform: 'mac', filename: 'auth.json', mode: 'standard', harden: false
+  });
+  check('关闭收紧则 sh 无 chmod', !noHardenSh.content.includes('chmod'), noHardenSh.content);
+
+  const multiWin = buildInstallScript({
+    platform: 'win', filename: 'auth.work.json', mode: 'multi', tag: 'work', harden: true
+  });
+  eq('多账号脚本名 win', multiWin.filename, 'install-auth-work.cmd');
+  check('多账号源文件名', multiWin.content.includes('%~dp0auth.work.json'), multiWin.content);
+  check('多账号目标目录',
+    multiWin.content.includes('set "DEST_DIR=%USERPROFILE%\\.codex\\accounts"'), multiWin.content);
+  check('多账号目标文件名', multiWin.content.includes('set "DEST=%DEST_DIR%\\work.json"'), multiWin.content);
+  check('多账号提示如何激活', multiWin.content.includes('not yet active'), multiWin.content);
+
+  const multiSh = buildInstallScript({
+    platform: 'linux', filename: 'auth.work.json', mode: 'multi', tag: 'work', harden: true
+  });
+  eq('多账号脚本名 unix', multiSh.filename, 'install-auth-work.sh');
+  check('sh 多账号目标目录', multiSh.content.includes('DEST_DIR="$HOME/.codex/accounts"'), multiSh.content);
+  check('sh 多账号目标文件名', multiSh.content.includes('DEST="$DEST_DIR/work.json"'), multiSh.content);
+
+  // 恶意标签不得影响脚本生成的目标路径
+  const evil = buildInstallScript({
+    platform: 'win', filename: 'auth.json', mode: 'multi', tag: '../../.ssh/authorized_keys', harden: false
+  });
+  check('恶意标签无法穿越目录', !evil.content.includes('..'), evil.content);
+  check('恶意标签被压成单段',
+    evil.content.includes('set "DEST=%DEST_DIR%\\ssh-authorized_keys.json"'), evil.content);
+
+  eq('脚本名净化（带路径的文件名）',
+    buildScriptFileName({ platform: 'win', filename: '../../evil.json' }),
+    'install-evil.cmd');
+}
+
+/* ------------------------------------------------------------------ *
+ * 9. 小工具
+ * ------------------------------------------------------------------ */
+
+section('[9] 展示格式化');
 
 eq('formatDuration 天时分', formatDuration(90061), '1天1时1分1秒');
 eq('formatDuration 纯秒', formatDuration(45), '0分45秒');
@@ -373,10 +453,10 @@ eq('redactId 短值原样', redactId('abc'), 'abc');
 eq('redactId 空值', redactId(''), '');
 
 /* ------------------------------------------------------------------ *
- * 9. 工程完整性
+ * 10. 工程完整性
  * ------------------------------------------------------------------ */
 
-section('[9] 工程完整性');
+section('[10] 工程完整性');
 
 const manifestPath = resolve(ROOT, 'extension/manifest.json');
 check('manifest.json 存在', existsSync(manifestPath));

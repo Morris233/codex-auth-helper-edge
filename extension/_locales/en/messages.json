@@ -108,6 +108,9 @@
   "btnCopyCmd": {
     "message": "Copy install command"
   },
+  "btnDownloadScript": {
+    "message": "Download install script"
+  },
   "btnCopySwitch": {
     "message": "Copy switch command"
   },
@@ -157,6 +160,9 @@
   },
   "multiAccountHint": {
     "message": "Multi-account mode stores the file under the accounts folder. The switch command swaps between accounts."
+  },
+  "scriptHint": {
+    "message": "The script looks for auth.json next to itself first, then in Downloads. Double-click on Windows; run with bash on macOS / Linux."
   },
 
   "privacyItem1": {
@@ -272,6 +278,9 @@
   },
   "toastExported": {
     "message": "Exported $1"
+  },
+  "toastScriptSaved": {
+    "message": "Downloaded $1 — run it to finish"
   },
   "toastExportFail": {
     "message": "Export failed, please retry"

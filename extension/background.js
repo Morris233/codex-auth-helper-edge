@@ -218,6 +218,32 @@ const handlers = {
     };
   },
 
+  /**
+   * 下载安装脚本。脚本内容由界面侧用纯函数生成，SW 只负责落地 ——
+   * 它就是一段纯文本，不携带任何凭证。
+   */
+  'script:download': async (message) => {
+    const content = String(message.content ?? '');
+    const filename = String(message.filename ?? 'install-auth.cmd');
+    if (!content) return { ok: false, error: 'EMPTY_SCRIPT' };
+
+    try {
+      const downloadId = await downloadViaApi(content, filename, {
+        saveAs: Boolean(message.saveAs),
+        mime: 'text/plain'
+      });
+      return { ok: true, filename, downloadId };
+    } catch (error) {
+      return {
+        ok: false,
+        error: 'DOWNLOAD_FAILED',
+        detail: String(error?.message ?? error),
+        filename,
+        content
+      };
+    }
+  },
+
   'prefs:get': () => readPrefs(),
   'prefs:set': (message) => writePrefs(message.patch),
 

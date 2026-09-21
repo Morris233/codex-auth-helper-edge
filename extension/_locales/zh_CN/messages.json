@@ -108,6 +108,9 @@
   "btnCopyCmd": {
     "message": "复制安装命令"
   },
+  "btnDownloadScript": {
+    "message": "下载一键安装脚本"
+  },
   "btnCopySwitch": {
     "message": "复制切换命令"
   },
@@ -157,6 +160,9 @@
   },
   "multiAccountHint": {
     "message": "多账号模式会把文件存到 accounts 子目录，切换命令用于在多个账号之间来回切换。"
+  },
+  "scriptHint": {
+    "message": "脚本会先找同目录的 auth.json，再找 Downloads。Windows 双击运行，macOS / Linux 用 bash 执行。"
   },
 
   "privacyItem1": {
@@ -272,6 +278,9 @@
   },
   "toastExported": {
     "message": "已导出 $1"
+  },
+  "toastScriptSaved": {
+    "message": "已下载 $1，运行它即可完成安装"
   },
   "toastExportFail": {
     "message": "导出失败，请重试"

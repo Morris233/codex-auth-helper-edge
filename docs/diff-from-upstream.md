@@ -76,6 +76,8 @@ mkdir -p ~/.codex && cp ~/Downloads/auth.json ~/.codex/auth.json && chmod 600 ~/
 
 权限收紧可以关掉（面板上的开关）。Windows 用 `icacls /inheritance:r` 断开继承再只授当前用户，比 `chmod 600` 语义上更贴切。
 
+更省事的一条路：面板能直接**下载安装脚本**（`install-auth.cmd` / `install-auth.sh`）。脚本先找自身同目录的 `auth.json`，找不到再回退 Downloads —— 两者通常都躺在下载目录里，所以 **Windows 双击即完成安装**，不用开终端、不用改路径。脚本内部有源文件缺失与复制失败的明确报错，Windows 版每条退出路径都 `pause`，双击后能看到结果而不是窗口一闪而过。这是上游完全没有的形态。
+
 ### 6. 多账号（新增）
 
 上游没有这个概念，多账号只能靠用户自己改名、自己记路径。

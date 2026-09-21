@@ -18,6 +18,7 @@ import {
 } from './auth-builder.js';
 import {
   buildInstallCommand,
+  buildInstallScript,
   buildNextStepHint,
   buildSwitchCommand,
   buildTargetPath,
@@ -25,7 +26,7 @@ import {
 } from './installer.js';
 import { copyText, downloadViaBlob } from './transfer.js';
 
-const VERSION = api?.runtime?.getManifest?.()?.version ?? '1.0.0';
+const VERSION = api?.runtime?.getManifest?.()?.version ?? '1.1.0';
 const THEME_CYCLE = ['auto', 'light', 'dark'];
 const THEME_LABEL = { auto: 'auto', light: 'light', dark: 'dark' };
 
@@ -159,6 +160,11 @@ const SHELL = `
         <code id="install-cmd" class="mono"></code>
         <button id="btn-copy-cmd" class="btn btn-tiny" type="button" data-i18n="btnCopyCmd"></button>
       </div>
+
+      <div class="row-actions">
+        <button id="btn-script" class="btn btn-ghost" type="button" data-i18n="btnDownloadScript"></button>
+      </div>
+      <p class="hint" data-i18n="scriptHint"></p>
 
       <div class="cmd" id="switch-wrap" hidden>
         <code id="switch-cmd" class="mono"></code>
@@ -487,6 +493,47 @@ export function mount({ context = 'popup' } = {}) {
     toast(ok ? 'toastCopied' : 'toastCopyFail');
   }
 
+  /**
+   * 下载一键安装脚本。
+   * 脚本与 auth.json 通常都落在下载目录里，双击脚本即可完成安装 ——
+   * 比"复制命令 → 开终端 → 粘贴"少两步，也不需要改任何路径。
+   */
+  async function downloadScript() {
+    const platform = currentPlatform();
+    const { mode, tag, harden } = ui.prefs;
+    const email = ui.preview?.profile?.email ?? '';
+
+    const script = buildInstallScript({
+      platform,
+      filename: buildFileName({ mode, tag, email }),
+      mode,
+      tag: accountTag(),
+      harden
+    });
+
+    const result = await sendMessage({
+      action: 'script:download',
+      content: script.content,
+      filename: script.filename
+    });
+
+    if (result?.ok) {
+      toast('toastScriptSaved', [script.filename]);
+      return;
+    }
+
+    // SW 侧下载失败时退回到页面内 Blob
+    if (result?.content) {
+      try {
+        downloadViaBlob(result.content, result.filename, { mime: 'text/plain' });
+        toast('toastScriptSaved', [script.filename]);
+        return;
+      } catch { /* 落到失败提示 */ }
+    }
+
+    toast('toastExportFail');
+  }
+
   /* ---------------- 事件 ---------------- */
 
   function bind() {
@@ -547,6 +594,7 @@ export function mount({ context = 'popup' } = {}) {
     $('btn-copy-json').addEventListener('click', copyJson);
     $('btn-copy-cmd').addEventListener('click', () => copyNode('install-cmd'));
     $('btn-copy-switch').addEventListener('click', () => copyNode('switch-cmd'));
+    $('btn-script').addEventListener('click', downloadScript);
   }
 
   bind();

@@ -14,12 +14,12 @@
 import { api } from './env.js';
 
 /** 第一级：Service Worker 侧下载 */
-export function downloadViaApi(jsonString, filename, { saveAs = false } = {}) {
+export function downloadViaApi(content, filename, { saveAs = false, mime = 'application/json' } = {}) {
   const root = api;
   if (!root?.downloads) {
     return Promise.reject(new Error('DOWNLOADS_API_UNAVAILABLE'));
   }
-  const url = `data:application/json;charset=utf-8,${encodeURIComponent(jsonString)}`;
+  const url = `data:${mime};charset=utf-8,${encodeURIComponent(content)}`;
   return new Promise((resolve, reject) => {
     root.downloads.download(
       { url, filename, saveAs, conflictAction: 'uniquify' },
@@ -33,11 +33,11 @@ export function downloadViaApi(jsonString, filename, { saveAs = false } = {}) {
 }
 
 /** 第二级：页面内 Blob 下载（仅扩展页面可用） */
-export function downloadViaBlob(jsonString, filename) {
+export function downloadViaBlob(content, filename, { mime = 'application/json' } = {}) {
   if (typeof document === 'undefined') {
     throw new Error('DOM_UNAVAILABLE');
   }
-  const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+  const blob = new Blob([content], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
