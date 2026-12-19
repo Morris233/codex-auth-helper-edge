@@ -7,8 +7,8 @@
  * 第二级：页面内 Blob + <a download>
  *   第一级报错时接管（例如某些环境下 downloads API 被策略禁用）。
  *   注意 blob URL 绑在页面上，所以这一级要求页面别马上关闭。
- * 第三级：把 JSON 显示到只读文本框，让用户手动复制。
- *   前两级全挂时的最后退路，保证功能不会彻底不可用。
+ * 第三级：普通下载失败时，经用户单独确认后限时显示只读文本框。
+ *   另存为失败或取消时禁止自动回退。
  */
 
 import { api } from './env.js';
@@ -45,10 +45,15 @@ export function downloadViaBlob(content, filename, { mime = 'application/json' }
   anchor.rel = 'noopener';
   anchor.style.display = 'none';
   document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  // 60s 后再回收，给下载留足时间，避免刚点就失效
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  try {
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  } finally {
+    anchor.remove();
+  }
 }
 
 /** 复制到剪贴板，失败时退回到 execCommand */
@@ -61,8 +66,9 @@ export async function copyText(text) {
   } catch {
     /* 落到下面的兜底实现 */
   }
+  let area;
   try {
-    const area = document.createElement('textarea');
+    area = document.createElement('textarea');
     area.value = text;
     area.setAttribute('readonly', 'readonly');
     area.style.position = 'fixed';
@@ -70,10 +76,13 @@ export async function copyText(text) {
     area.style.opacity = '0';
     document.body.appendChild(area);
     area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    return ok;
+    return document.execCommand('copy');
   } catch {
     return false;
+  } finally {
+    if (area) {
+      area.value = '';
+      area.remove();
+    }
   }
 }

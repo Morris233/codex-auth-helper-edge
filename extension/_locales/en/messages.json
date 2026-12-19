@@ -4,34 +4,34 @@
     "description": "Extension name"
   },
   "appDesc": {
-    "message": "Turn your logged-in ChatGPT session into a Codex-ready auth.json, locally. Includes multi-account management and one-click install commands. Nothing ever leaves your browser.",
+    "message": "Check session status and manage local preferences and permissions in Edge. Exported files may contain credentials.",
     "description": "Extension description"
   },
   "cmdOpen": {
     "message": "Open Codex Auth Helper"
   },
   "cmdExport": {
-    "message": "Export auth.json directly"
+    "message": "Save auth.json as…"
   },
 
   "stateLoading": {
-    "message": "Reading local session…"
+    "message": "Checking chatgpt.com…"
   },
   "stateNoLoginTitle": {
     "message": "No ChatGPT session found"
   },
   "stateNoLoginDesc": {
-    "message": "Sign in to ChatGPT in this browser first. Reading and conversion happen entirely on your machine."
+    "message": "No session was returned. Network or permission issues can also cause this."
   },
   "btnGoLogin": {
     "message": "Go to ChatGPT sign-in"
   },
 
   "stateDegradedTitle": {
-    "message": "Signed in, but the credential endpoint is unavailable"
+    "message": "Session status unavailable"
   },
   "stateDegradedDesc": {
-    "message": "Your ChatGPT session cookie is still valid, but chatgpt.com did not return an accessToken. This usually means the endpoint shifted or the network is restricted. Retry later, or reload a ChatGPT tab once."
+    "message": "A cookie was found, but sign-in and expiry could not be verified."
   },
   "btnRetry": {
     "message": "Check again"
@@ -59,19 +59,16 @@
     "message": "Data channel"
   },
   "sourceApi": {
-    "message": "Official session endpoint"
+    "message": "Session endpoint"
   },
   "sourceCookieOnly": {
     "message": "Cookie fallback"
   },
   "loginOk": {
-    "message": "Signed in"
+    "message": "Session found"
   },
   "loginDegraded": {
     "message": "Partially available"
-  },
-  "unlimited": {
-    "message": "No expiry"
   },
   "expired": {
     "message": "Expired"
@@ -93,7 +90,7 @@
     "message": "e.g. work / personal"
   },
   "tagHint": {
-    "message": "The tag only affects the file name and the accounts folder. Leave it blank to use the email prefix."
+    "message": "Tags are stored in local preferences and may appear in paths. A blank tag may expose your email prefix. Never enter secrets."
   },
 
   "btnExport": {
@@ -137,24 +134,6 @@
     "message": "Redacted diagnostics"
   },
 
-  "installStep1": {
-    "message": "Step 1: export"
-  },
-  "installStep1Desc": {
-    "message": "Click export and the browser downloads the assembled auth.json."
-  },
-  "installStep2": {
-    "message": "Step 2: move it into the Codex config folder"
-  },
-  "installStep2Desc": {
-    "message": "The command below is generated for your OS. Copy it and paste into a terminal."
-  },
-  "installStep3": {
-    "message": "Step 3: start Codex"
-  },
-  "installStep3Desc": {
-    "message": "Restart the Codex client or CLI. It loads the credential directly and skips phone verification."
-  },
   "installPathLabel": {
     "message": "Config folder"
   },
@@ -162,24 +141,24 @@
     "message": "Multi-account mode stores the file under the accounts folder. The switch command swaps between accounts."
   },
   "scriptHint": {
-    "message": "The script looks for auth.json next to itself first, then in Downloads. Double-click on Windows; run with bash on macOS / Linux."
+    "message": "Scripts may overwrite existing settings. Check the contents and origin of each file before running it."
   },
 
   "privacyItem1": {
-    "message": "Zero upload: no third-party request is ever made. The only network call reads chatgpt.com."
+    "message": "The panel contacts chatgpt.com when you request a check. Shortcut and context menu exports make a separate request."
   },
   "privacyItem2": {
-    "message": "Zero retention: credentials never touch localStorage or chrome.storage. In-memory copies die with the page."
+    "message": "Local preferences include theme, mode, tag, platform and file protection. Keep private information out of tags."
   },
   "privacyItem3": {
-    "message": "Least privilege: the cookies permission is off by default and is unnecessary while the API channel works."
+    "message": "Revoking cookie access does not sign you out or remove host access to chatgpt.com."
   },
   "privacyItem4": {
-    "message": "Zero dependencies: no CDN, no remote scripts, every asset shipped locally."
+    "message": "Clearing preferences leaves downloaded files, config files and clipboard history intact."
   },
 
   "diagNote": {
-    "message": "Account ID is truncated to 8 characters. Tokens are never rendered."
+    "message": "Only status and types appear here. Check screenshots for personal data before sharing."
   },
   "diagAccessToken": {
     "message": "Access token"
@@ -222,10 +201,10 @@
     "message": "accessToken is not a decodable JWT, so expiry and account identity cannot be verified."
   },
   "hcTokenOk": {
-    "message": "accessToken is valid for another $1."
+    "message": "Estimated time left on this clock: $1."
   },
   "hcTokenSoon": {
-    "message": "accessToken expires in $1. Re-export now."
+    "message": "Estimated expiry in $1."
   },
   "hcTokenExpired": {
     "message": "accessToken already expired. The exported credential will not work."
@@ -237,38 +216,32 @@
     "message": "Account identifier written into the id_token auth claim."
   },
   "hcRefreshFallback": {
-    "message": "refresh_token is the session token rather than an OAuth refresh_token. You will need to re-export after it expires."
+    "message": "No verified OAuth refresh credential is available."
   },
   "hcRefreshOk": {
-    "message": "refresh_token was filled from the session cookie and is no longer a placeholder."
+    "message": "A session token does not establish that OAuth refresh will work."
   },
   "hcSynthetic": {
-    "message": "id_token is synthesised locally (alg:none). If Codex adds signature validation this approach breaks."
+    "message": "The locally generated ID token has no verified signature. These checks do not establish acceptance by Codex."
   },
   "hcDegraded": {
     "message": "Currently on the cookie fallback channel, so a complete credential cannot be built."
   },
 
   "toastDownloaded": {
-    "message": "Downloading $1"
-  },
-  "toastSavedAs": {
-    "message": "Save-as dialog opened"
+    "message": "Download requested"
   },
   "toastCopied": {
     "message": "Copied to clipboard"
   },
   "toastCopyFail": {
-    "message": "Copy failed, please select the text manually"
-  },
-  "toastFallbackManual": {
-    "message": "Download unavailable, switched to manual copy"
+    "message": "Could not copy"
   },
   "toastCookieGranted": {
-    "message": "Cookie fallback enabled"
+    "message": "Cookie access granted"
   },
   "toastCookieDenied": {
-    "message": "Cookies permission denied, fallback stays off"
+    "message": "Cookie access not granted"
   },
   "toastPrefsCleared": {
     "message": "Local preferences cleared"
@@ -276,13 +249,117 @@
   "toastPanelFail": {
     "message": "Could not open the side panel, use the browser sidebar entry instead"
   },
-  "toastExported": {
-    "message": "Exported $1"
-  },
   "toastScriptSaved": {
-    "message": "Downloaded $1 — run it to finish"
+    "message": "Script download requested. Review it before use."
   },
   "toastExportFail": {
     "message": "Export failed, please retry"
+  },
+  "toastSaveCancelled": {
+    "message": "Cancelled or unable to save. No retry."
+  },
+  "toastRevoked": {
+    "message": "Cookie access revoked"
+  },
+  "toastActionFailed": {
+    "message": "Action failed. Reopen the panel."
+  },
+
+  "uiLanguage": {
+    "message": "en"
+  },
+  "themeAuto": {
+    "message": "System theme. Click to change"
+  },
+  "themeLight": {
+    "message": "Light theme. Click to change"
+  },
+  "themeDark": {
+    "message": "Dark theme. Click to change"
+  },
+  "idleTitle": {
+    "message": "Check session status"
+  },
+  "idleNote": {
+    "message": "This panel contacts chatgpt.com only when you request a check. Your name and email stay hidden by default."
+  },
+  "previewAction": {
+    "message": "Check current session"
+  },
+  "errorTitle": {
+    "message": "Panel unavailable"
+  },
+  "startupFailed": {
+    "message": "Close and reopen the extension panel."
+  },
+  "revokeCookies": {
+    "message": "Revoke"
+  },
+  "lockPanel": {
+    "message": "Clear preview"
+  },
+  "identityHidden": {
+    "message": "Account details hidden"
+  },
+  "showIdentity": {
+    "message": "Show for 30 seconds"
+  },
+  "hideIdentity": {
+    "message": "Hide account details"
+  },
+  "tagLocked": {
+    "message": "Multi-account paths may contain your email prefix. Use the eye button above to reveal the tag and options temporarily."
+  },
+  "labelMode": {
+    "message": "Mode"
+  },
+  "labelShell": {
+    "message": "System and shell"
+  },
+  "endpointStatus": {
+    "message": "Endpoint status"
+  },
+  "fileNotice": {
+    "message": "Files and clipboard contents may contain credentials. Keep them private and out of synced folders."
+  },
+
+  "confirmTitle": {
+    "message": "Confirm action"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "confirmClear": {
+    "message": "Clear local preferences and account tags, and close this panel’s preview? Files and granted permissions will remain."
+  },
+  "confirmDownload": {
+    "message": "This file may contain full sign-in credentials. Download history and synced folders may keep copies. Save only to a private location you control."
+  },
+  "confirmFallback": {
+    "message": "The download did not start. Try an in-page download? It may save sensitive data to your default downloads folder."
+  },
+  "confirmManual": {
+    "message": "Download failed. Reveal the full credentials on screen? Stop screen sharing first."
+  },
+  "confirmClipboard": {
+    "message": "Other apps, clipboard history and cross-device sync may retain these credentials."
+  },
+  "confirmCookies": {
+    "message": "This grants access to session cookies on chatgpt.com. You can revoke access in Data & permissions."
+  },
+  "confirmScript": {
+    "message": "This script may contain personal paths. Running it can overwrite existing settings. Check its source and contents first."
+  },
+  "manualTitle": {
+    "message": "Sensitive content"
+  },
+  "manualNote": {
+    "message": "Clears after 30 seconds or when the panel loses focus. Clear clipboard history separately."
+  },
+  "showManual": {
+    "message": "Show for 30 seconds"
+  },
+  "closeManual": {
+    "message": "Clear and close"
   }
 }

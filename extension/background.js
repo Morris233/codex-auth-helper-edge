@@ -9,12 +9,11 @@
  * 不存储任何凭证。chrome.storage.local 里只放主题、导出模式这类偏好。
  */
 
-import { api, t } from './lib/env.js';
+import { api, callAsync, t } from './lib/env.js';
 import {
   collectSession,
   hasCookiePermission,
-  requestCookiePermission,
-  SESSION_ENDPOINT
+  requestCookiePermission
 } from './lib/session.js';
 import {
   buildAuthFile,
@@ -40,47 +39,60 @@ const MENU_PANEL = 'codex-open-panel';
  * 偏好（不含任何凭证）
  * ------------------------------------------------------------------ */
 
+// 存量偏好和消息都要验证。只接受自有字段，权限收紧开关异常时回到开启状态。
+function cleanPrefs(value, defaults = PREF_DEFAULTS) {
+  const next = value && typeof value === 'object' && !Array.isArray(value)
+    ? { ...defaults, ...value }
+    : defaults;
+  return {
+    theme: ['auto', 'light', 'dark'].includes(next.theme) ? next.theme : PREF_DEFAULTS.theme,
+    mode: ['standard', 'multi'].includes(next.mode) ? next.mode : PREF_DEFAULTS.mode,
+    tag: typeof next.tag === 'string' ? next.tag.slice(0, 40) : PREF_DEFAULTS.tag,
+    platform: ['auto', 'win', 'mac', 'linux'].includes(next.platform) ? next.platform : PREF_DEFAULTS.platform,
+    harden: typeof next.harden === 'boolean' ? next.harden : PREF_DEFAULTS.harden
+  };
+}
+
 async function readPrefs() {
   try {
     const stored = await api.storage.local.get(PREF_KEY);
-    const value = stored?.[PREF_KEY];
-    return { ...PREF_DEFAULTS, ...(value && typeof value === 'object' ? value : {}) };
+    return cleanPrefs(stored?.[PREF_KEY]);
   } catch {
     return { ...PREF_DEFAULTS };
   }
 }
 
 async function writePrefs(patch) {
-  const next = { ...(await readPrefs()), ...(patch ?? {}) };
-  // 白名单过滤，杜绝调用方顺手把别的字段塞进来
-  const clean = {
-    theme: ['auto', 'light', 'dark'].includes(next.theme) ? next.theme : PREF_DEFAULTS.theme,
-    mode: ['standard', 'multi'].includes(next.mode) ? next.mode : PREF_DEFAULTS.mode,
-    tag: String(next.tag ?? '').slice(0, 40),
-    platform: ['auto', 'win', 'mac', 'linux'].includes(next.platform) ? next.platform : 'auto',
-    harden: Boolean(next.harden)
-  };
+  const clean = cleanPrefs(patch, await readPrefs());
   await api.storage.local.set({ [PREF_KEY]: clean });
   return clean;
+}
+
+async function clearPrefs() {
+  await api.storage.local.remove(PREF_KEY);
+  return { ...PREF_DEFAULTS };
+}
+
+// 防止清空时仍在途的输入事件把旧标签写回；写入失败后仍允许重试。
+let pendingPrefs = Promise.resolve();
+function queuePrefs(task) {
+  const next = pendingPrefs.then(task);
+  pendingPrefs = next.catch(() => {});
+  return next;
 }
 
 /* ------------------------------------------------------------------ *
  * 核心流程
  * ------------------------------------------------------------------ */
 
-/** 只暴露非敏感字段给界面 */
+/** 仅预览界面需要姓名和邮箱，不把远程头像地址传到页面。 */
 function summarizeProfile(profile) {
   return {
-    hasAccessToken: profile.hasAccessToken,
     name: profile.name,
     email: profile.email,
-    avatar: profile.avatar,
     planType: profile.planType,
     accountId: redactId(profile.accountId),
-    hasAccountId: Boolean(profile.accountId),
     expiresAtSeconds: profile.expiresAtSeconds,
-    expiresSource: profile.expiresSource,
-    refreshTokenSource: profile.refreshTokenSource,
     source: profile.source
   };
 }
@@ -92,23 +104,15 @@ function summarizeProfile(profile) {
 function describeEnvironment(collection, profile) {
   const claims = profile.accessTokenClaims;
   return {
-    endpoint: SESSION_ENDPOINT,
     endpointStatus: collection.apiReason,
-    endpointHttpStatus: collection.apiStatus,
     cookiePermission: Boolean(collection.cookiePermission),
-    cookieReason: collection.cookieReason,
-    cookieAvailable: collection.cookieAvailable,
     accessToken: {
       present: profile.hasAccessToken,
       // 只报告形态，不报告内容
-      shape: profile.hasAccessToken ? (claims ? 'jwt' : 'opaque') : 'absent',
-      exp: claims?.exp ?? null
+      shape: profile.hasAccessToken ? (claims ? 'jwt' : 'opaque') : 'absent'
     },
     idToken: profile.hasAccessToken ? 'synthetic' : 'absent',
-    refreshTokenSource: profile.refreshTokenSource,
-    accountIdPreview: redactId(profile.accountId),
-    planType: profile.planType,
-    expiresSource: profile.expiresSource
+    refreshTokenSource: profile.refreshTokenSource
   };
 }
 
@@ -142,14 +146,12 @@ async function buildBundle(options = {}) {
 
 async function exportAuth(options = {}) {
   const result = await buildBundle(options);
-  const summary = summarizeProfile(result.profile);
 
   if (!result.bundle) {
     return {
       ok: false,
       error: result.state === 'degraded' ? 'API_UNAVAILABLE' : 'NO_ACCESS_TOKEN',
       state: result.state,
-      profile: summary,
       health: result.health
     };
   }
@@ -163,18 +165,17 @@ async function exportAuth(options = {}) {
       state: result.state,
       filename: result.bundle.filename,
       downloadId,
-      profile: summary,
       health: result.health
     };
-  } catch (error) {
+  } catch {
+    // 另存为被取消时也会报错。此时禁止面板降级为无提示下载。
+    if (options.saveAs) return { ok: false, error: 'DOWNLOAD_FAILED' };
     return {
       ok: false,
       error: 'DOWNLOAD_FAILED',
-      detail: String(error?.message ?? error),
       filename: result.bundle.filename,
       json: result.bundle.json,
       state: result.state,
-      profile: summary,
       health: result.health
     };
   }
@@ -213,8 +214,7 @@ const handlers = {
       state: result.state,
       filename: result.bundle.filename,
       json: result.bundle.json,
-      health: result.health,
-      profile: summarizeProfile(result.profile)
+      health: result.health
     };
   },
 
@@ -233,40 +233,55 @@ const handlers = {
         mime: 'text/plain'
       });
       return { ok: true, filename, downloadId };
-    } catch (error) {
+    } catch {
+      if (message.saveAs) return { ok: false, error: 'DOWNLOAD_FAILED' };
       return {
         ok: false,
         error: 'DOWNLOAD_FAILED',
-        detail: String(error?.message ?? error),
         filename,
         content
       };
     }
   },
 
-  'prefs:get': () => readPrefs(),
-  'prefs:set': (message) => writePrefs(message.patch),
+  'prefs:get': () => queuePrefs(readPrefs),
+  'prefs:set': (message) => queuePrefs(() => writePrefs(message.patch)),
+  'prefs:clear': () => queuePrefs(clearPrefs),
 
   'permissions:hasCookies': () => hasCookiePermission(),
-  'permissions:requestCookies': () => requestCookiePermission()
+  'permissions:requestCookies': () => requestCookiePermission(),
+  'permissions:removeCookies': async () => {
+    try {
+      return (await api.permissions.remove({ permissions: ['cookies'] })) === true;
+    } catch {
+      return false;
+    }
+  }
 };
 
-api.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const action = message?.action;
-  const handler = handlers[action];
+const panelUrls = new Set([
+  api.runtime.getURL('panel/popup.html'),
+  api.runtime.getURL('panel/sidepanel.html')
+]);
 
-  if (!handler) {
-    sendResponse({ ok: false, error: 'UNKNOWN_ACTION', action });
+api.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!api.runtime.id || sender?.id !== api.runtime.id || !panelUrls.has(sender.url)) {
+    sendResponse({ ok: false, error: 'UNTRUSTED_SENDER' });
     return false;
   }
 
+  if (!message || typeof message !== 'object' || Array.isArray(message)
+      || !Object.hasOwn(message, 'action') || typeof message.action !== 'string'
+      || !Object.hasOwn(handlers, message.action)) {
+    sendResponse({ ok: false, error: 'UNKNOWN_ACTION' });
+    return false;
+  }
+
+  const handler = handlers[message.action];
   Promise.resolve()
     .then(() => handler(message, sender))
     .then((data) => sendResponse(data === undefined ? { ok: true } : data))
-    .catch((error) => {
-      console.error(`[codex-auth] ${action} 失败:`, error);
-      sendResponse({ ok: false, error: 'HANDLER_THREW', detail: String(error?.message ?? error) });
-    });
+    .catch(() => sendResponse({ ok: false, error: 'HANDLER_THREW' }));
 
   return true; // 保持异步通道开启
 });
@@ -277,48 +292,57 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 let badgeTimer = null;
 
-function flashBadge(text, color) {
+async function flashBadge(text, color) {
   try {
-    api.action.setBadgeBackgroundColor({ color });
-    api.action.setBadgeText({ text });
+    await api.action.setBadgeBackgroundColor({ color });
+    await api.action.setBadgeText({ text });
     if (badgeTimer) clearTimeout(badgeTimer);
-    badgeTimer = setTimeout(() => {
+    badgeTimer = setTimeout(async () => {
       try {
-        api.action.setBadgeText({ text: '' });
+        await api.action.setBadgeText({ text: '' });
       } catch { /* 忽略 */ }
     }, 4000);
   } catch { /* 忽略 */ }
+}
+
+// 右键和快捷键没有面板可二次确认，要求用户显式选择保存位置。
+async function confirmShortcutExport() {
+  try {
+    const result = await exportAuth({ saveAs: true });
+    if (result.ok) return flashBadge('OK', '#0F6E56');
+  } catch { /* 徽标只反馈结果，不输出可能包含隐私的异常。 */ }
+  return flashBadge('!!', '#A32D2D');
 }
 
 /* ------------------------------------------------------------------ *
  * 菜单 / 命令
  * ------------------------------------------------------------------ */
 
-function createMenus() {
+async function createMenus() {
   try {
-    api.contextMenus.removeAll(() => {
-      api.contextMenus.create({
-        id: MENU_EXPORT,
-        title: t('btnExport', '导出 auth.json'),
-        contexts: ['page', 'selection'],
-        documentUrlPatterns: ['https://chatgpt.com/*']
-      });
-      api.contextMenus.create({
-        id: MENU_PANEL,
-        title: t('btnOpenSidePanel', '在侧边栏中打开'),
-        contexts: ['action']
-      });
+    const menus = api.contextMenus;
+    await callAsync(menus.removeAll, menus);
+    await callAsync(menus.create, menus, {
+      id: MENU_EXPORT,
+      title: t('btnExport', '导出 auth.json'),
+      contexts: ['page', 'selection'],
+      documentUrlPatterns: ['https://chatgpt.com/*']
     });
-  } catch (error) {
-    console.warn('[codex-auth] 创建右键菜单失败:', error);
+    await callAsync(menus.create, menus, {
+      id: MENU_PANEL,
+      title: t('btnOpenSidePanel', '在侧边栏中打开'),
+      contexts: ['action']
+    });
+  } catch {
+    console.warn('[codex-auth] MENU_SETUP_FAILED');
   }
 }
 
-api.runtime.onInstalled.addListener(() => {
+api.runtime.onInstalled.addListener(async () => {
   createMenus();
   try {
     // 保持"点击图标 = 打开 popup"，侧边栏由面板内的按钮或浏览器侧边栏入口进入
-    api.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: false });
+    await api.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: false });
   } catch { /* 忽略：低版本不支持 */ }
 });
 
@@ -328,10 +352,7 @@ api.runtime.onStartup?.addListener(() => {
 
 api.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === MENU_EXPORT) {
-    const result = await exportAuth();
-    if (result.ok) flashBadge('OK', '#0F6E56');
-    else flashBadge('!!', '#A32D2D');
-    return;
+    return confirmShortcutExport();
   }
 
   if (info.menuItemId === MENU_PANEL) {
@@ -349,7 +370,5 @@ api.contextMenus.onClicked.addListener(async (info, tab) => {
 
 api.commands.onCommand.addListener(async (command) => {
   if (command !== 'export-auth-json') return;
-  const result = await exportAuth();
-  if (result.ok) flashBadge('OK', '#0F6E56');
-  else flashBadge('!!', '#A32D2D');
+  return confirmShortcutExport();
 });
