@@ -2,7 +2,7 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/) 的格式。
 
-## [1.2.0] - 未发布
+## [1.2.0] - 2026-12-20（已发布）
 
 ### 隐私与防护
 
