@@ -1,136 +1,68 @@
 # Codex Auth Helper · Edge 版
 
-在本地把已登录的 ChatGPT 会话转换成 Codex 能直接读取的 `auth.json`，省略本来要走的手机号验证。
+用于在 Edge 弹窗和侧边栏查看 ChatGPT 会话状态、管理本地偏好与权限的非官方扩展。保留原有文件导出、多账号和本地安装辅助功能。支持中文、英文和跟随系统的深浅主题。
 
-这是给 **Microsoft Edge** 做的版本（Chromium 系浏览器通用），灵感来自 [zhishile/codex-auth-helper](https://github.com/zhishile/codex-auth-helper)。
+> **请把导出文件和剪贴板中的凭证当作密码保管。** 不要上传到仓库、工单、聊天或同步目录。面板自检仅反映本地信息，无法验证 Codex 是否会接受文件。请使用官方登录流程完成身份验证。
 
-> **所有处理都在你的浏览器里完成。没有第三方服务器，没有上传接口，`auth.json` 不会离开这台机器。**
+[数据与权限](docs/privacy.md) · [更新记录](CHANGELOG.md) · [实现差异](docs/diff-from-upstream.md) · [MIT 许可](LICENSE)
 
----
+## 1.2.0 有哪些变化
 
-## 安装
+- **按需检查。** 打开面板只读本地偏好和权限。点击「检查当前会话」后才发起面板的会话查询。
+- **默认遮挡。** 不加载远程头像。姓名、邮箱、账户 ID 和可能包含个人信息的多账号路径默认隐藏。主动显示后，面板失焦或经过 30 秒会再次遮挡。
+- **敏感操作需要确认。** 文件导出、凭证复制和脚本下载会说明风险。取消「另存为」后不会改用其他方式下载。手动显示明文需单独确认，可随时清空。
+- **权限可以撤销。** 无需读取会话就能在「数据与权限」查看或撤销可选的 Cookie 权限，也可以单独清空偏好。
 
-### Edge
+## 加载与更新
 
-1. 下载本仓库（`Code` → `Download ZIP`，或 `git clone`）。
-2. 地址栏输入 `edge://extensions/` 回车。
-3. 左下角打开 **开发人员模式**。
-4. 点 **加载解压缩的扩展**，选择仓库里的 **`extension`** 目录（包含 `manifest.json` 的那一层，不是仓库根目录）。
-5. 在工具栏的扩展菜单里把 **Codex 认证助手 Edge 版** 固定出来。
+扩展清单要求 Chromium 116 或更高版本。请仅在自己管理的浏览器配置中使用。
 
-### Chrome
+1. 下载并解压仓库，进入 `edge://extensions/`。Chrome 对应地址是 `chrome://extensions/`。
+2. 打开开发人员模式，选择「加载解压缩的扩展」，指向包含 `manifest.json` 的 **`extension/`** 目录。
+3. 从工具栏打开扩展。已有本地副本时，更新源文件后在扩展管理页点击「重新加载」，再重新打开侧边栏。
 
-同样步骤，地址换成 `chrome://extensions/`。
+升级会保留既有偏好和浏览器授权。建议先展开「数据与权限」，检查 Cookie 权限和本地偏好。停止使用时可直接在浏览器中停用扩展。
 
----
+## 面板与快捷键
 
-## 使用
+| 操作 | 行为 |
+| --- | --- |
+| 工具栏图标或 `Alt+Shift+A` | 打开初始页。右上角可切换主题或打开侧边栏 |
+| 检查当前会话 | 请求 chatgpt.com，显示可读取的会话状态、订阅与时间信息。缺少有效期时显示「未知」 |
+| 眼睛图标 | 暂时显示账户信息。多账号标签可能包含个人信息，相关选项也会临时显示 |
+| 清除预览 | 回到初始页并清空当前面板中的预览内容 |
+| 数据与权限 | 查看授权、撤销可选 Cookie 权限或清空本地偏好 |
+| 原有右键导出或 `Alt+Shift+E` | 独立请求会话并要求浏览器显示保存对话框。取消保存不会撤回网络请求 |
 
-1. 用这个浏览器登录 <https://chatgpt.com/>，确认能正常聊天。
-2. 点扩展图标（或按 `Alt+Shift+A`）。面板会自动读本地会话，显示昵称、邮箱、订阅、有效期和实时倒计时。
-3. 看一遍 **凭证自检**，确认没有红项。
-4. 点 **导出 auth.json**，浏览器会把文件下载到默认下载目录。
-5. 在 **安装到 Codex** 区域选好自己的系统，然后挑一种方式落地：
+页面内的普通下载失败后，扩展会先询问是否尝试备用方式。浏览器接受下载请求并不代表文件已写完。安装脚本和命令可能覆盖已有的本地配置，执行前请确认内容、来源与目标路径。
 
-   - **下载一键安装脚本**（推荐，少两步）：产出 `install-auth.cmd`（Windows）/ `install-auth.sh`（macOS / Linux）。脚本先找自己同目录的 `auth.json`，找不到再回退 Downloads —— 两者通常都在下载目录，所以 **Windows 双击就跑**；macOS / Linux 用 `bash install-auth.sh`。它自己建目录、复制文件、收紧权限，找不到源文件会明确告诉你去哪找。
-   - **复制安装命令**：粘到终端执行。命令按你的系统生成，含 `chmod 600` / `icacls` 断开继承。
+## 数据与限制
 
-6. **完全退出 Codex**（含系统托盘 / 菜单栏图标）再重新打开。桌面版不彻底退出，不会重新读取凭证。
+- `chrome.storage.local` 只保存主题、模式、账号标签、系统和文件权限开关。标签以普通文本保存，请勿填入密码或凭证。
+- 清空偏好不会删除下载文件、剪贴板历史和系统备份。撤销 Cookie 权限也不会退出网站登录。详见[数据流、权限表与清理说明](docs/privacy.md)。
+- 会话接口未公开，返回格式或可用性可能变化。本地合成的 ID 令牌未经签名验证，已有会话数据不能保证 OAuth 刷新可用。扩展不能替代服务端身份验证。
+- 本仓库的自动测试使用模拟数据，不验证真实登录、凭证有效性或客户端兼容性。请遵守相关服务的使用规则。
 
-想更省事的话`Alt+Shift+E` 直接导出，或者在 chatgpt.com 页面右键选 **导出 auth.json**。这两种入口没有界面反馈，靠工具栏图标上的 `OK` / `!!` 徽标告诉你结果。
+## 开发与验证
 
-### 多账号
+使用 Node.js 18 或更高版本，无需安装第三方依赖。在仓库根目录执行以下命令。
 
-把 **Mode** 切到 `Multi-account`，填一个标签（比如 `work`）：
-
-- 导出的文件名变成 `auth.work.json`，不会互相覆盖；
-- 安装命令会把文件放进 `~/.codex/accounts/work.json`；
-- 面板会多出一条 **切换命令**，执行它就切到该账号；
-- 列出现有账号：
-
-  ```bash
-  # macOS / Linux
-  ls -1 ~/.codex/accounts
-  ```
-
-  ```powershell
-  # Windows
-  Get-ChildItem "$env:USERPROFILE\.codex\accounts" -Filter *.json -Name
-  ```
-
-标签只影响文件名和目录名，不会写进凭证内容。所有非法字符（`/`、`\`、`..`、`:`）会被白名单过滤掉，避免路径穿越。
-
----
-
-## 权限
-
-| 权限 | 用途 | 能否关闭 |
-|---|---|---|
-| `downloads` | 保存 `auth.json` | 否（核心功能） |
-| `storage` | 只存主题 / 导出模式 / 系统这几项偏好，**不存凭证** | 否 |
-| `sidePanel` | 侧边栏面板 | 否 |
-| `contextMenus` | 页面右键导出 | 否 |
-| `clipboardWrite` | 复制命令与 JSON | 否 |
-| `cookies` | **可选**，默认关闭。只用于读 `__Secure-next-auth.session-token` | **是**。接口通道正常时完全不需要它 |
-| `host_permissions: https://chatgpt.com/*` | 读取本地会话 | 否 |
-
-`cookies` 故意放在 `optional_permissions` 里：默认不申请，安装时的风险提示更干净；只有当你确实需要兜底通道（或想避免 `refresh_token` 退化成占位符）时，面板上那个按钮才会触发申请。
-
----
-
-## 已知限制
-
-1. **`/api/auth/session` 是未公开接口。** OpenAI 侧一改版就可能失效。
-2. **`id_token` 是本地合成的。** 它用 `alg:none`、签名段写死 `synthetic`，只是把 Codex 需要读取的账户信息塞进声明里。Codex 客户端哪天加上签名校验，这条路立刻断。
-3. **`refresh_token` 不是真正的 OAuth refresh_token。** 真正的那个只能从 `auth.openai.com` 的验证流程拿，而那个流程正是要绕开的东西。所以它写的是 ChatGPT 会话令牌，token 过期后**必须重新导出一次**。面板的倒计时和 `剩余 < 1 小时` 的黄色预警就是为这件事准备的。
-4. **没有端到端验证过真实鉴权。** 开发环境没有可用的登录态，能验证的是：扩展正常加载、各状态渲染正确、`auth.json` 结构与 JWT 段严格符合 Codex 规范（152 项单测覆盖）、异常分支全部走到、生成的安装脚本在临时目录里真实跑通（四个场景）。真实能不能过，需要在 Edge 里点一次。
-5. **Side Panel 需要 Edge / Chrome 116+。** Manifest 里写了 `minimum_chrome_version: 116`。
-6. **账号若已被更早的安全校验拦住，本方案无效。** 有些账号一打开 Codex 就被要求 WhatsApp / 短信验证 —— 此时它还没走到读取本地凭证那一步，`auth.json` 根本没有机会生效。这种情况换配置、换 JSON、换浏览器都没用，别在这上面耗时间。
-
----
-
-## 风险声明
-
-这套做法是"浏览器已经登录成功了，那就让 Codex 复用这份凭证"，它**可能触碰 OpenAI 的服务条款**，属于使用者自担风险的操作。
-
-**你的账号、你的机器、全程纯本地、零上传。** 请自行判断是否使用。
-
----
-
-## 开发
-
-```bash
-# 单元测试（152 项断言，零依赖）
-node scripts/test.mjs
-
-# 重新生成图标（16 / 48 / 128）
-node scripts/make-icons.mjs
+```sh
+npm run check
+npm test
 ```
 
+`npm run check` 检查版本、权限上限、内容安全策略、清单引用、发布目录、双语词条和脚本语法。它按路径和文件类型检查扩展目录，不能发现所有写进源码的秘密。提交前仍需审查差异。
 
-### 目录结构
+`npm test` 运行原有离线断言以及新增的消息来源、偏好重置、权限撤销、对话框清理和开发检查测试。浏览器复测步骤见[维护者核对](docs/privacy.md#维护者核对)。
 
-```
-extension/
-├── manifest.json          # MV3 清单
-├── background.js          # Service Worker：唯一接触 downloads / permissions 的地方
-├── lib/
-│   ├── env.js             # 环境适配、Promise 化、i18n 取词
-│   ├── session.js         # 双通道取数（接口 + Cookie）
-│   ├── auth-builder.js    # 纯函数核心：JWT 编码、auth.json 组装、自检、文件名净化
-│   ├── installer.js       # 纯函数：安装命令 / 安装脚本 / 切换 / 列举
-│   ├── transfer.js        # 三级降级导出
-│   └── panel.js           # popup 与侧边栏共用界面控制器
-├── panel/
-│   ├── popup.html         # 空壳，只挂 boot.js
-│   ├── sidepanel.html     # 同上
-│   ├── boot.js
-│   └── panel.css
-├── _locales/zh_CN, en/    # 双语词条
-└── icons/
+| 位置 | 负责内容 |
+| --- | --- |
+| `extension/manifest.json`、`background.js` | 权限声明、消息校验、偏好与浏览器入口 |
+| `extension/lib/panel.js`、`privacy.js`、`panel/` | 弹窗、侧边栏、遮挡与限时确认 |
+| `extension/lib/session.js`、`auth-builder.js` | 既有会话与凭证处理 |
+| `extension/lib/installer.js`、`transfer.js` | 本地安装辅助、下载与剪贴板 |
+| `extension/_locales/` | 中文与英文文案 |
+| `scripts/` | 静态检查、离线测试与图标生成 |
 
----
-
-### License
-
-MIT，见 [LICENSE](LICENSE)。
+项目灵感来自 [zhishile/codex-auth-helper](https://github.com/zhishile/codex-auth-helper)。

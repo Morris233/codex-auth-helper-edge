@@ -4,34 +4,34 @@
     "description": "扩展名称"
   },
   "appDesc": {
-    "message": "在本地把已登录的 ChatGPT 会话转换成 Codex 可用的 auth.json，支持多账号管理与一键安装命令。全部处理在浏览器内完成，不上传任何数据。",
+    "message": "在 Edge 弹窗或侧边栏查看会话状态，管理本地偏好与权限。导出文件可能含敏感凭证。",
     "description": "扩展描述"
   },
   "cmdOpen": {
     "message": "打开 Codex 认证助手"
   },
   "cmdExport": {
-    "message": "直接导出 auth.json"
+    "message": "另存为 auth.json…"
   },
 
   "stateLoading": {
-    "message": "正在读取本地登录态…"
+    "message": "正在查询 chatgpt.com…"
   },
   "stateNoLoginTitle": {
     "message": "未检测到 ChatGPT 登录"
   },
   "stateNoLoginDesc": {
-    "message": "请先在当前浏览器登录 ChatGPT。读取与转换全部在本机完成，不会上传任何内容。"
+    "message": "没有读取到会话。网络或访问权限受限时也会出现这种情况。"
   },
   "btnGoLogin": {
     "message": "前往 ChatGPT 登录"
   },
 
   "stateDegradedTitle": {
-    "message": "已登录，但凭证接口暂时不可用"
+    "message": "无法确认会话状态"
   },
   "stateDegradedDesc": {
-    "message": "检测到你的 ChatGPT 会话 Cookie 仍然有效，但 chatgpt.com 的会话接口没有返回 accessToken。通常是接口临时调整或网络受限。稍后重试，或刷新一次 ChatGPT 页面。"
+    "message": "发现了 Cookie，但无法确认登录状态或有效期。"
   },
   "btnRetry": {
     "message": "重新检测"
@@ -59,19 +59,16 @@
     "message": "取数通道"
   },
   "sourceApi": {
-    "message": "官方会话接口"
+    "message": "会话接口"
   },
   "sourceCookieOnly": {
     "message": "Cookie 兜底"
   },
   "loginOk": {
-    "message": "登录成功"
+    "message": "已读取会话"
   },
   "loginDegraded": {
     "message": "部分可用"
-  },
-  "unlimited": {
-    "message": "长期有效"
   },
   "expired": {
     "message": "已过期"
@@ -93,7 +90,7 @@
     "message": "例如 work / personal"
   },
   "tagHint": {
-    "message": "标签只影响文件名与多账号目录，不会写进凭证内容。留空则用邮箱前缀。"
+    "message": "标签保存在本地偏好中，也可能出现在文件名和路径中。留空时可能使用邮箱前缀。请勿输入密码或令牌。"
   },
 
   "btnExport": {
@@ -137,24 +134,6 @@
     "message": "脱敏诊断"
   },
 
-  "installStep1": {
-    "message": "第一步：导出"
-  },
-  "installStep1Desc": {
-    "message": "点击导出按钮，浏览器会下载组装好的 auth.json。"
-  },
-  "installStep2": {
-    "message": "第二步：放到 Codex 配置目录"
-  },
-  "installStep2Desc": {
-    "message": "把文件移动到下方目录（命令已按你的系统生成，复制后粘贴到终端执行即可）。"
-  },
-  "installStep3": {
-    "message": "第三步：启动 Codex"
-  },
-  "installStep3Desc": {
-    "message": "重启 Codex 客户端或终端，会直接加载凭证，不再触发手机号验证流程。"
-  },
   "installPathLabel": {
     "message": "配置目录"
   },
@@ -162,24 +141,24 @@
     "message": "多账号模式会把文件存到 accounts 子目录，切换命令用于在多个账号之间来回切换。"
   },
   "scriptHint": {
-    "message": "脚本会先找同目录的 auth.json，再找 Downloads。Windows 双击运行，macOS / Linux 用 bash 执行。"
+    "message": "脚本可能覆盖本机已有的配置。执行前请检查内容和文件来源。"
   },
 
   "privacyItem1": {
-    "message": "零上传：没有任何网络请求发往第三方，只有对 chatgpt.com 的会话读取。"
+    "message": "面板仅在主动检查后请求 chatgpt.com 会话。快捷键和右键导出会单独发起请求。"
   },
   "privacyItem2": {
-    "message": "零留存：凭证不进 localStorage、不进 chrome.storage，导出后内存里的副本随页面关闭即释放。"
+    "message": "本地偏好包含主题、模式、账号标签、系统和权限开关。请勿在标签中填写敏感信息。"
   },
   "privacyItem3": {
-    "message": "最小权限：Cookie 权限默认为关闭，API 通道可用时完全不需要它。"
+    "message": "撤销 Cookie 权限不会退出账户，也不会取消对 chatgpt.com 的站点访问权限。"
   },
   "privacyItem4": {
-    "message": "零依赖：没有任何外部 CDN、没有远程脚本，全部静态资源本地打包。"
+    "message": "清空偏好不会删除下载、配置文件或剪贴板历史。"
   },
 
   "diagNote": {
-    "message": "账户 ID 只显示前 8 位，Token 不落屏。"
+    "message": "这里只显示状态和类型。分享截图前请检查个人信息。"
   },
   "diagAccessToken": {
     "message": "Access Token"
@@ -222,10 +201,10 @@
     "message": "accessToken 不是可解析的 JWT，无法判断过期时间，也无法核对账户标识。"
   },
   "hcTokenOk": {
-    "message": "accessToken 有效，剩余 $1。"
+    "message": "按本地时间估算，剩余 $1。"
   },
   "hcTokenSoon": {
-    "message": "accessToken 将在 $1 后过期，建议现在就重新导出一次。"
+    "message": "预计将在 $1 后过期。"
   },
   "hcTokenExpired": {
     "message": "accessToken 已过期，导出的凭证无法直接使用。"
@@ -237,38 +216,32 @@
     "message": "账户标识已写入 id_token 的 auth 声明段。"
   },
   "hcRefreshFallback": {
-    "message": "refresh_token 使用的是会话令牌而非 OAuth refresh_token，到期后需要重新导出。"
+    "message": "缺少可验证的 OAuth 刷新凭证。"
   },
   "hcRefreshOk": {
-    "message": "refresh_token 已从会话 Cookie 补齐，不再是占位符。"
+    "message": "会话令牌不能证明 OAuth 刷新可用。"
   },
   "hcSynthetic": {
-    "message": "id_token 为本地合成（alg:none）。Codex 侧如加强签名校验，此方案会失效。"
+    "message": "本地合成的 ID 令牌未经签名验证。自检不能证明 Codex 会接受该文件。"
   },
   "hcDegraded": {
     "message": "当前走了 Cookie 兜底通道，无法生成完整凭证。"
   },
 
   "toastDownloaded": {
-    "message": "已开始下载 $1"
-  },
-  "toastSavedAs": {
-    "message": "已打开另存为对话框"
+    "message": "已请求下载"
   },
   "toastCopied": {
     "message": "已复制到剪贴板"
   },
   "toastCopyFail": {
-    "message": "复制失败，请手动选取文本"
-  },
-  "toastFallbackManual": {
-    "message": "下载通道不可用，已切换到手动复制"
+    "message": "未能复制"
   },
   "toastCookieGranted": {
-    "message": "Cookie 兜底已启用"
+    "message": "已授予 Cookie 权限"
   },
   "toastCookieDenied": {
-    "message": "未授予 Cookie 权限，兜底通道保持关闭"
+    "message": "未授予 Cookie 权限"
   },
   "toastPrefsCleared": {
     "message": "本地偏好已清空"
@@ -276,13 +249,117 @@
   "toastPanelFail": {
     "message": "侧边栏打开失败，请从浏览器侧边栏入口进入"
   },
-  "toastExported": {
-    "message": "已导出 $1"
-  },
   "toastScriptSaved": {
-    "message": "已下载 $1，运行它即可完成安装"
+    "message": "已请求下载脚本，请在执行前检查内容"
   },
   "toastExportFail": {
     "message": "导出失败，请重试"
+  },
+  "toastSaveCancelled": {
+    "message": "已取消或无法保存，未重试"
+  },
+  "toastRevoked": {
+    "message": "已撤销 Cookie 权限"
+  },
+  "toastActionFailed": {
+    "message": "操作未完成，请重新打开面板"
+  },
+
+  "uiLanguage": {
+    "message": "zh-CN"
+  },
+  "themeAuto": {
+    "message": "主题跟随系统，点击切换"
+  },
+  "themeLight": {
+    "message": "浅色主题，点击切换"
+  },
+  "themeDark": {
+    "message": "深色主题，点击切换"
+  },
+  "idleTitle": {
+    "message": "查看会话状态"
+  },
+  "idleNote": {
+    "message": "点击后才会向 chatgpt.com 查询当前会话。姓名和邮箱默认隐藏。"
+  },
+  "previewAction": {
+    "message": "检查当前会话"
+  },
+  "errorTitle": {
+    "message": "面板暂时不可用"
+  },
+  "startupFailed": {
+    "message": "请关闭并重新打开扩展面板。"
+  },
+  "revokeCookies": {
+    "message": "撤销权限"
+  },
+  "lockPanel": {
+    "message": "清除预览"
+  },
+  "identityHidden": {
+    "message": "账户信息已隐藏"
+  },
+  "showIdentity": {
+    "message": "显示 30 秒"
+  },
+  "hideIdentity": {
+    "message": "隐藏账户信息"
+  },
+  "tagLocked": {
+    "message": "多账号路径可能包含邮箱前缀。点击上方眼睛图标可暂时显示账号标签与相关选项。"
+  },
+  "labelMode": {
+    "message": "模式"
+  },
+  "labelShell": {
+    "message": "系统与终端"
+  },
+  "endpointStatus": {
+    "message": "接口状态"
+  },
+  "fileNotice": {
+    "message": "文件和剪贴板可能包含登录凭证。请勿分享或保存到同步目录。"
+  },
+
+  "confirmTitle": {
+    "message": "请确认操作"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "confirmClear": {
+    "message": "清除本地偏好和账号标签，并关闭当前面板的预览。已保存的文件和授予的权限将保留。"
+  },
+  "confirmDownload": {
+    "message": "文件可能包含完整的登录凭证。下载历史和同步目录也可能保留副本。请仅保存到自己控制的私密位置。"
+  },
+  "confirmFallback": {
+    "message": "下载未完成。仍要尝试浏览器页面下载吗？这可能把敏感文件写入默认下载目录。"
+  },
+  "confirmManual": {
+    "message": "下载失败。是否在屏幕上显示完整凭证？请先停止共享屏幕。"
+  },
+  "confirmClipboard": {
+    "message": "复制后，其他应用、剪贴板历史和跨设备同步都可能保留凭证。"
+  },
+  "confirmCookies": {
+    "message": "授予权限后，扩展可以读取 chatgpt.com 的会话 Cookie。可随时在「数据与权限」中撤销。"
+  },
+  "confirmScript": {
+    "message": "脚本可能包含个人路径，执行时可能覆盖现有配置。请先核对来源和内容。"
+  },
+  "manualTitle": {
+    "message": "敏感内容"
+  },
+  "manualNote": {
+    "message": "30 秒后或面板失去焦点时自动清空。剪贴板历史需另行清理。"
+  },
+  "showManual": {
+    "message": "显示 30 秒"
+  },
+  "closeManual": {
+    "message": "立即清空并关闭"
   }
 }

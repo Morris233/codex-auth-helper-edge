@@ -8,3 +8,25 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# 本地配置、凭据和浏览器下载的副本
+.codex/
+/accounts/
+.env
+.env.*
+!.env.example
+auth.json
+auth.*.json
+auth (*).json
+auth.json.*
+install-auth*.cmd
+install-auth*.sh
+
+# 浏览器测试可能包含屏幕内容或网络记录
+.playwright-cli/
+playwright-report/
+test-results/
+output/playwright/
+screenshots/
+*.har
+*.webm
